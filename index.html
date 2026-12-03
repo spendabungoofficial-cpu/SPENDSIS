@@ -175,7 +175,7 @@ header.hero::after{display:none}
 <script>
 const $=id=>document.getElementById(id);
 /* ====== KONFIGURASI SUPABASE (isi setelah membuat project) ====== */
-const CFG={SUPABASE_URL:"https://afkfsoexiszblhwasfbr.supabase.co",SUPABASE_ANON_KEY:"sb_publishable_ZEIV5JpZIbNQd6lFler2VA_ZxdnKRZ-",ADMIN_EMAIL:"spenda@smpn2bungo.com"};
+const CFG={SUPABASE_URL:"https://afkfsoexiszblhwasfbr.supabase.co",SUPABASE_ANON_KEY:"sb_publishable_ZEIV5JpZIbNQd6lFler2VA_ZxdnKRZ-",ADMIN_EMAIL:"spendsis@smpn2bungo.com"};
 const SB=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY);
 let token=null;try{token=sessionStorage.getItem("spenda_token")}catch(e){}
 const H=a=>({apikey:CFG.SUPABASE_ANON_KEY,"Content-Type":"application/json",Authorization:"Bearer "+(a&&token?token:CFG.SUPABASE_ANON_KEY)});
@@ -285,7 +285,7 @@ function render(){
   r.append(a,t,ad,e,x);L.append(r);(m.c||[]).forEach(c=>row(c,d+1))};
  menus.forEach(m=>row(m,0));
  $("panel").classList.toggle("open",admin);$("dot").classList.toggle("on",admin);
- $("who").textContent=admin?"· masuk sebagai spenda":"· belum masuk";
+ $("who").textContent=admin?"· masuk sebagai spendsis":"· belum masuk";
  $("loginBtn").hidden=admin;$("logoutBtn").hidden=!admin;
 }
 function openMenu(m,el,ev){
@@ -337,10 +337,10 @@ $("lc").onclick=()=>$("mLogin").classList.remove("show");
 $("lo").onclick=async()=>{
  const id=$("uid").value.trim().toLowerCase(),pw=$("pw").value.trim();let ok=false;
  if(SB){
-  if(id!=="spenda"){toast("ID atau password salah");return}
+  if(id!=="spendsis"){toast("ID atau password salah");return}
   try{const r=await fetch(CFG.SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:CFG.SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify({email:CFG.ADMIN_EMAIL,password:pw})});
    if(r.ok){const j=await r.json();token=j.access_token;try{sessionStorage.setItem("spenda_token",token)}catch(e){}ok=true}}catch(e){toast("Tidak bisa terhubung ke server");return}
- }else{ok=id==="spenda"&&pw==="sependa123"}
+ }else{ok=id==="spendsis"&&pw==="spendsis123"}
  if(ok){admin=true;try{sessionStorage.setItem("spenda_admin","1")}catch(e){}$("mLogin").classList.remove("show");$("pw").value="";render();toast("Selamat datang, Admin")}
  else{toast("ID atau password salah");$("pw").value=""}
 };
