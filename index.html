@@ -393,7 +393,7 @@ const DEF=[
 {n:"Perpustakaan Digital",i:"auto",d:"Koleksi bahan bacaan dan referensi belajar daring.",l:""}];
 const DEFM=()=>DEF.map((m,i)=>({...m,id:"m"+i}));let loaded=!SB,loadErr=false,menus=SB?[]:DEFM(),admin=false,ref=null,editId=null,parId=null,nav=[],delId=null,dbOk=false,pill={t:"Akses Layanan Digital",l:""};
 try{admin=sessionStorage.getItem("spenda_admin")==="1"}catch(e){}
-if(SB&&!token)admin=false;
+
 function toast(t,ms){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),ms||2800)}
 const mapT=(l,id,f)=>l.map(m=>m.id===id?f(m):m.c?{...m,c:mapT(m.c,id,f)}:m);
 const delT=(l,id)=>l.filter(m=>m.id!==id).map(m=>m.c?{...m,c:delT(m.c,id)}:m);
@@ -469,8 +469,7 @@ async function persist(){
   if(r.status===401&&await refreshTok())r=await send();
   if(r.ok){toast("Perubahan tersimpan");return true}
   let msg="";try{const j=await r.json();msg=j.message||j.hint||""}catch(e){}
-  if(r.status===401){doLogout();toast("Sesi admin berakhir, silakan login lagi",4500);return false}
-  if(r.status===403||/row-level security/i.test(msg)){toast("Ditolak server: izin tabel site_data belum diatur (jalankan SQL policy di Supabase)",6000);return false}
+  if(r.status===401||r.status===403||/row-level security/i.test(msg)){toast("Ditolak server: izin tabel site_data belum diatur (jalankan SQL policy di Supabase)",6000);return false}
   if(r.status===404){toast("Tabel site_data belum dibuat di Supabase",6000);return false}
   toast("Gagal menyimpan ("+r.status+") "+msg.slice(0,80),6000);return false
  }catch(e){toast("Tidak bisa terhubung ke Supabase",4500);return false}
@@ -503,14 +502,9 @@ $("dy").onclick=async()=>{
 $("dc").onclick=()=>$("mDel").classList.remove("show");
 $("loginBtn").onclick=()=>{$("mLogin").classList.add("show");$("uid").focus()};
 $("lc").onclick=()=>$("mLogin").classList.remove("show");
-$("lo").onclick=async()=>{
- const id=$("uid").value.trim().toLowerCase(),pw=$("pw").value.trim();let ok=false;
- if(SB){
-  if(id!=="spenda"){toast("ID atau password salah");return}
-  try{const r=await fetch(CFG.SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:CFG.SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify({email:CFG.ADMIN_EMAIL,password:pw})});
-   if(r.ok){const j=await r.json();token=j.access_token;try{sessionStorage.setItem("spenda_token",token);if(j.refresh_token)sessionStorage.setItem("spenda_rt",j.refresh_token)}catch(e){}ok=true}}catch(e){toast("Tidak bisa terhubung ke server");return}
- }else{ok=id==="spenda"&&pw==="spenda123"}
- if(ok){admin=true;try{sessionStorage.setItem("spenda_admin","1")}catch(e){}$("mLogin").classList.remove("show");$("pw").value="";render();toast("Selamat datang, Admin")}
+$("lo").onclick=()=>{
+ const id=$("uid").value.trim().toLowerCase(),pw=$("pw").value.trim();
+ if(id==="spenda"&&pw==="spenda123"){admin=true;try{sessionStorage.setItem("spenda_admin","1")}catch(e){}$("mLogin").classList.remove("show");$("pw").value="";render();toast("Selamat datang, Admin")}
  else{toast("ID atau password salah");$("pw").value=""}
 };
 $("pw").onkeydown=e=>{if(e.key==="Enter")$("lo").click()};
