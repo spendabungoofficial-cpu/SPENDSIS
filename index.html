@@ -392,7 +392,7 @@ const DEF=[
 {n:"Jadwal Pelajaran",i:"auto",d:"Jadwal pelajaran semester ini untuk seluruh kelas.",l:""},
 {n:"Perpustakaan Digital",i:"auto",d:"Koleksi bahan bacaan dan referensi belajar daring.",l:""}];
 const DEFM=()=>DEF.map((m,i)=>({...m,id:"m"+i}));let loaded=!SB,loadErr=false,menus=SB?[]:DEFM(),admin=false,ref=null,editId=null,parId=null,nav=[],delId=null,dbOk=false,pill={t:"Akses Layanan Digital",l:""};
-try{admin=sessionStorage.getItem("spenda_admin")==="1"}catch(e){}
+try{admin=sessionStorage.getItem("spenda_admin")==="1"&&!!token}catch(e){}
 
 function toast(t,ms){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),ms||2800)}
 const mapT=(l,id,f)=>l.map(m=>m.id===id?f(m):m.c?{...m,c:mapT(m.c,id,f)}:m);
@@ -502,10 +502,17 @@ $("dy").onclick=async()=>{
 $("dc").onclick=()=>$("mDel").classList.remove("show");
 $("loginBtn").onclick=()=>{$("mLogin").classList.add("show");$("uid").focus()};
 $("lc").onclick=()=>$("mLogin").classList.remove("show");
-$("lo").onclick=()=>{
+$("lo").onclick=async()=>{
  const id=$("uid").value.trim().toLowerCase(),pw=$("pw").value.trim();
- if(id==="spenda"&&pw==="spenda123"){admin=true;try{sessionStorage.setItem("spenda_admin","1")}catch(e){}$("mLogin").classList.remove("show");$("pw").value="";render();toast("Selamat datang, Admin")}
- else{toast("ID atau password salah");$("pw").value=""}
+ if(id!=="spenda"&&id!==CFG.ADMIN_EMAIL){toast("ID atau password salah");$("pw").value="";return}
+ try{
+  const r=await fetch(CFG.SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:CFG.SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify({email:CFG.ADMIN_EMAIL,password:pw})});
+  const j=await r.json();
+  if(!r.ok){toast("Login gagal: "+(j.msg||j.error_description||r.status),6000);$("pw").value="";return}
+  token=j.access_token;admin=true;
+  try{sessionStorage.setItem("spenda_admin","1");sessionStorage.setItem("spenda_token",token);sessionStorage.setItem("spenda_rt",j.refresh_token)}catch(e){}
+  $("mLogin").classList.remove("show");$("pw").value="";render();toast("Selamat datang, Admin");load()
+ }catch(e){toast("Tidak bisa terhubung ke Supabase",4500)}
 };
 $("pw").onkeydown=e=>{if(e.key==="Enter")$("lo").click()};
 function doLogout(){admin=false;token=null;try{sessionStorage.removeItem("spenda_admin");sessionStorage.removeItem("spenda_token");sessionStorage.removeItem("spenda_rt")}catch(e){}$("form").hidden=true;render()}
